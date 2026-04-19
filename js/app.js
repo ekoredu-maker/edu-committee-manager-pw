@@ -1,7 +1,7 @@
 'use strict';
 
-const APP_VERSION = '13.4';
-const APP_TITLE = '교육지원청용 회의(위원회)관리프로그램 v13.4 PWA 로그인수정판';
+const APP_VERSION = '13.5';
+const APP_TITLE = '교육지원청용 회의(위원회)관리프로그램 v13.5 PWA 로그인복구판';
 const DEFAULT_MANAGER_ID = 'admin';
 const DEFAULT_MANAGER_PASSWORD_NOTICE = '1234';
 const DEFAULT_MANAGER_PASSWORD_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
@@ -1330,6 +1330,27 @@ function renderImportDiagnosis(analysis){
     <h4>샘플 행</h4><table><thead><tr><th>행</th><th>위원회</th><th>성명</th><th>직</th><th>기간</th></tr></thead><tbody>${sampleRows || '<tr><td colspan="5">샘플 없음</td></tr>'}</tbody></table>
   `;
 }
+async function diagnoseCommitteeWorkbookFromInput(e){
+  if (!requireUnlocked()) return;
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const workbook = await readWorkbookFromFile(file);
+    const analysis = analyzeCommitteeWorkbook(workbook);
+    renderImportDiagnosis(analysis);
+    goTab('maintenanceTab');
+  } catch(err) {
+    console.error(err);
+    const box = document.getElementById('importDiagnosisResult');
+    if (box) {
+      box.innerHTML = `<div class="notice bad">사전진단 실패: ${escapeHtml(err.message || err)}</div>`;
+    }
+    goTab('maintenanceTab');
+  } finally {
+    e.target.value = '';
+  }
+}
+
 async function importCommitteeWorkbook(file){
   const workbook = await readWorkbookFromFile(file);
   const analysis = analyzeCommitteeWorkbook(workbook);
@@ -1565,11 +1586,16 @@ function bindMaintenanceEvents(){
   const run = document.getElementById('runValidationBtn');
   if (!run) return;
   run.addEventListener('click', renderValidationResult);
-  document.getElementById('runSelfTestBtn').addEventListener('click', runSystemSelfTest);
-  document.getElementById('autoRepairBtn').addEventListener('click', autoRepairState);
-  document.getElementById('refreshMaintenanceBtn').addEventListener('click', ()=>{ renderMaintenanceStatus(); renderValidationResult(); });
-  document.getElementById('diagnoseImportBtn').addEventListener('click', ()=>{ if(!requireUnlocked()) return; document.getElementById('diagnoseImportInput').click(); });
-  document.getElementById('diagnoseImportInput').addEventListener('change', diagnoseCommitteeWorkbookFromInput);
+  const selfTestBtn = document.getElementById('runSelfTestBtn');
+  if (selfTestBtn) selfTestBtn.addEventListener('click', runSystemSelfTest);
+  const autoRepairBtn = document.getElementById('autoRepairBtn');
+  if (autoRepairBtn) autoRepairBtn.addEventListener('click', autoRepairState);
+  const refreshMaintenanceBtn = document.getElementById('refreshMaintenanceBtn');
+  if (refreshMaintenanceBtn) refreshMaintenanceBtn.addEventListener('click', ()=>{ renderMaintenanceStatus(); renderValidationResult(); });
+  const diagnoseImportBtn = document.getElementById('diagnoseImportBtn');
+  if (diagnoseImportBtn) diagnoseImportBtn.addEventListener('click', ()=>{ if(!requireUnlocked()) return; document.getElementById('diagnoseImportInput').click(); });
+  const diagnoseImportInput = document.getElementById('diagnoseImportInput');
+  if (diagnoseImportInput) diagnoseImportInput.addEventListener('change', diagnoseCommitteeWorkbookFromInput);
 }
 
 function refreshAll(){
@@ -1599,7 +1625,7 @@ function showFatalError(err){
   console.error(err);
   const message = escapeHtml(err && (err.message || String(err)) || '알 수 없는 오류');
   const target = document.querySelector('.app') || document.body;
-  target.insertAdjacentHTML('afterbegin', `<div class="card"><h3>초기 실행 오류</h3><p class="danger-text">앱을 시작하는 중 오류가 발생했습니다.</p><p class="help">${message}</p><p class="help">브라우저 캐시/서비스워커를 삭제하거나, 최신 v13.4 파일이 모두 업로드되었는지 확인하세요. 기존 GitHub Pages 캐시가 남아 있으면 강력 새로고침(Ctrl+F5) 후 다시 접속하세요.</p></div>`);
+  target.insertAdjacentHTML('afterbegin', `<div class="card"><h3>초기 실행 오류</h3><p class="danger-text">앱을 시작하는 중 오류가 발생했습니다.</p><p class="help">${message}</p><p class="help">브라우저 캐시/서비스워커를 삭제하거나, 최신 v13.5 파일이 모두 업로드되었는지 확인하세요. 기존 GitHub Pages 캐시가 남아 있으면 강력 새로고침(Ctrl+F5) 후 다시 접속하세요.</p></div>`);
 }
 window.addEventListener('error', event => showFatalError(event.error || event.message));
 window.addEventListener('unhandledrejection', event => showFatalError(event.reason || event));

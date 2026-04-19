@@ -1,4 +1,4 @@
-// PWA 등록 스크립트 - v13.4
+// PWA 등록 스크립트 - v13.5
 (function(){
   if (!('serviceWorker' in navigator)) return;
   let refreshing = false;
