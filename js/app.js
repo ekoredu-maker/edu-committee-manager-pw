@@ -1,6 +1,10 @@
 'use strict';
 
-const APP_TITLE = '교육지원청용 회의(위원회)관리프로그램 v13.3 PWA 오류점검판';
+const APP_VERSION = '13.4';
+const APP_TITLE = '교육지원청용 회의(위원회)관리프로그램 v13.4 PWA 로그인수정판';
+const DEFAULT_MANAGER_ID = 'admin';
+const DEFAULT_MANAGER_PASSWORD_NOTICE = '1234';
+const DEFAULT_MANAGER_PASSWORD_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 const COPYRIGHT = '2026@박주가리교감';
 const TABS = [
   {id:'dashboardTab', label:'대시보드'},
@@ -26,7 +30,7 @@ const DB_KEYS = {
   trash: DB_PREFIX + ':trash'
 };
 const EMPTY_STATE = {
-  settings: { initialized:false, managerName:'', passwordHash:'', lastUser:'', schemaVersion:'13.3' },
+  settings: { initialized:true, managerName:DEFAULT_MANAGER_ID, passwordHash:DEFAULT_MANAGER_PASSWORD_HASH, lastUser:'', schemaVersion:APP_VERSION },
   committees: [],
   people: [],
   memberships: [],
@@ -171,6 +175,24 @@ function ensureState(){
   state.settings = Object.assign({}, EMPTY_STATE.settings, state.settings || {});
   ['committees','people','memberships','actions','meetings','expenses','trash'].forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
 }
+
+function ensureDefaultLoginSettings(){
+  const s = state.settings || {};
+  const schema = String(s.schemaVersion || '');
+  const hasUsableLogin = !!safeText(s.managerName) && !!safeText(s.passwordHash) && s.initialized === true;
+  const isOldTestVersion = !schema || /^1[1-2](\.|$)/.test(schema) || /^13\.[0-3](\.|$)/.test(schema);
+  if (!hasUsableLogin || isOldTestVersion) {
+    state.settings = Object.assign({}, s, {
+      initialized: true,
+      managerName: DEFAULT_MANAGER_ID,
+      passwordHash: DEFAULT_MANAGER_PASSWORD_HASH,
+      schemaVersion: APP_VERSION,
+      defaultLoginAppliedAt: nowIso()
+    });
+    try { localStorage.setItem(DB_KEYS.settings, JSON.stringify(state.settings)); } catch {}
+  }
+}
+
 function buildTabs(){
   const wrap = document.getElementById('tabButtons');
   wrap.innerHTML = TABS.map((t,i)=>`<button class="tab-btn ${i===0?'active':''}" data-tab="${t.id}">${t.label}</button>`).join('');
@@ -204,11 +226,11 @@ function openLoginOverlay(mode){
   pass.value = ''; pass2.value = '';
   if (mode === 'setup') {
     title.textContent = '초기 보안 설정';
-    desc.textContent = '작성관리 담당자와 암호를 등록하세요.';
+    desc.textContent = `초기 계정은 ${DEFAULT_MANAGER_ID} / ${DEFAULT_MANAGER_PASSWORD_NOTICE} 입니다. 로그인 후 설정에서 변경할 수 있습니다.`;
     confirmRow.classList.remove('hidden');
   } else {
     title.textContent = '잠금 해제';
-    desc.textContent = '등록된 작성관리 담당자와 암호를 입력하세요.';
+    desc.textContent = `작성관리 담당자와 암호를 입력하세요. 초기 계정: ${DEFAULT_MANAGER_ID} / ${DEFAULT_MANAGER_PASSWORD_NOTICE}`;
     confirmRow.classList.add('hidden');
   }
   overlay.style.display = 'flex';
@@ -226,6 +248,7 @@ async function submitLogin(){
     state.settings.managerName = manager;
     state.settings.passwordHash = await sha256Hex(pass);
     state.settings.initialized = true;
+    state.settings.schemaVersion = APP_VERSION;
     state.settings.lastUser = manager;
     saveSlice('settings');
     isUnlocked = true;
@@ -263,10 +286,12 @@ async function saveSettings(){
   const p2 = document.getElementById('settingsPassword2').value;
   if (!manager) return alert('작성관리 담당자를 입력하세요.');
   state.settings.managerName = manager;
+  state.settings.schemaVersion = APP_VERSION;
   if (p1 || p2) {
     if (p1 !== p2) return alert('암호 확인이 일치하지 않습니다.');
     state.settings.passwordHash = await sha256Hex(p1);
     state.settings.initialized = true;
+    state.settings.schemaVersion = APP_VERSION;
   }
   saveSlice('settings');
   document.getElementById('settingsPassword').value = '';
@@ -1562,6 +1587,7 @@ function bindCommonEvents(){
 function init(){
   buildTabs();
   loadAllState();
+  ensureDefaultLoginSettings();
   bindSecurity(); bindCommonEvents(); bindCommitteeEvents(); bindPeopleEvents(); bindActionEvents(); bindMeetingEvents(); bindExpenseEvents(); bindReportEvents(); bindMaintenanceEvents();
   clearActionForm(); clearExpenseForm(); clearMeetingForm();
   document.getElementById('committeeSearch').value=''; document.getElementById('personSearch').value=''; document.getElementById('actionSearch').value=''; document.getElementById('meetingSearch').value=''; document.getElementById('expenseSearch').value='';
@@ -1573,7 +1599,7 @@ function showFatalError(err){
   console.error(err);
   const message = escapeHtml(err && (err.message || String(err)) || '알 수 없는 오류');
   const target = document.querySelector('.app') || document.body;
-  target.insertAdjacentHTML('afterbegin', `<div class="card"><h3>초기 실행 오류</h3><p class="danger-text">앱을 시작하는 중 오류가 발생했습니다.</p><p class="help">${message}</p><p class="help">브라우저 캐시/서비스워커를 삭제하거나, 최신 v13.3 파일이 모두 업로드되었는지 확인하세요.</p></div>`);
+  target.insertAdjacentHTML('afterbegin', `<div class="card"><h3>초기 실행 오류</h3><p class="danger-text">앱을 시작하는 중 오류가 발생했습니다.</p><p class="help">${message}</p><p class="help">브라우저 캐시/서비스워커를 삭제하거나, 최신 v13.4 파일이 모두 업로드되었는지 확인하세요. 기존 GitHub Pages 캐시가 남아 있으면 강력 새로고침(Ctrl+F5) 후 다시 접속하세요.</p></div>`);
 }
 window.addEventListener('error', event => showFatalError(event.error || event.message));
 window.addEventListener('unhandledrejection', event => showFatalError(event.reason || event));

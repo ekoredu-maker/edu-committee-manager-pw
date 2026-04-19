@@ -1,7 +1,7 @@
 {
   "name": "교육지원청용 회의위원회관리프로그램",
   "short_name": "위원회관리",
-  "description": "교육지원청 위원회, 회의, 인사처리, 지출, 보고자료 관리를 위한 오프라인 우선 PWA",
+  "description": "교육지원청 위원회, 회의, 인사처리, 지출, 보고자료 관리를 위한 오프라인 우선 PWA v13.4",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
