@@ -1,0 +1,219 @@
+
+/* PWA 배포판 출력 전용 서식 */
+@page {
+  size: A4;
+  margin: 13mm 12mm 13mm 12mm;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  .topbar,
+  .tabs,
+  .toolbar,
+  .app > .tab:not(.print-target),
+  .footer,
+  .no-print,
+  .login-overlay {
+    display: none !important;
+  }
+
+  .print-target,
+  .print-target .card,
+  .print-target .doc-preview {
+    display: block !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .doc-preview {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .doc-sheet {
+    width: auto !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    page-break-after: auto;
+  }
+
+  .doc-title {
+    margin-bottom: 12mm;
+  }
+
+  .doc-title h1 {
+    font-size: 20pt;
+    letter-spacing: 0.2em;
+  }
+
+  .doc-title h2 {
+    font-size: 18pt;
+  }
+
+  .doc-meta,
+  .sign-table {
+    width: 100%;
+    border-collapse: collapse;
+    page-break-inside: avoid;
+  }
+
+  .doc-meta th,
+  .doc-meta td,
+  .sign-table th,
+  .sign-table td {
+    border: 1px solid #000 !important;
+    padding: 6px 7px !important;
+    font-size: 10.5pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .doc-section-title {
+    margin-top: 8mm;
+    margin-bottom: 3mm;
+    font-size: 12pt;
+  }
+
+  .doc-p {
+    font-size: 11pt !important;
+    line-height: 1.8 !important;
+    margin: 0 0 3.5mm !important;
+    orphans: 2;
+    widows: 2;
+  }
+
+  .doc-footer {
+    margin-top: 8mm;
+    font-size: 9pt;
+    color: #444;
+  }
+}
+
+/* v13.2 문서 서식 안정화: 표 넘침·페이지 분리 방지 */
+.doc-sheet {
+  color: #000;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+.doc-meta,
+.sign-table {
+  table-layout: fixed;
+}
+.doc-meta th,
+.sign-table th {
+  background: #f2f2f2 !important;
+  font-weight: 700;
+  text-align: center;
+}
+.doc-meta td,
+.sign-table td {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.doc-section-title {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.agenda-print-block,
+.doc-meta,
+.sign-table {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+@media print {
+  .doc-sheet h1,
+  .doc-sheet h2,
+  .doc-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
+
+/* v13.2 정밀서식 보강 */
+.formal-doc {
+  font-size: 11pt;
+  line-height: 1.65;
+}
+.formal-doc .doc-title h1 {
+  margin: 0;
+  font-size: 22pt;
+  letter-spacing: .18em;
+  font-weight: 800;
+}
+.formal-doc .doc-title h2 {
+  margin: 0;
+  font-size: 19pt;
+  letter-spacing: .08em;
+  font-weight: 800;
+}
+.formal-meta th {
+  width: 18%;
+}
+.formal-meta td {
+  min-height: 11mm;
+}
+.doc-intro {
+  margin-top: 8mm !important;
+}
+.doc-date {
+  margin-top: 16mm;
+  text-align: center;
+  font-size: 12pt;
+}
+.doc-authority {
+  margin-top: 10mm;
+  text-align: center;
+  font-size: 17pt;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.seal-space {
+  display: inline-block;
+  margin-left: 7mm;
+  letter-spacing: 0;
+  font-size: 12pt;
+}
+.agenda-summary th,
+.agenda-summary td,
+.attendance-table th,
+.attendance-table td,
+.sign-grid th,
+.sign-grid td {
+  text-align: center;
+}
+.agenda-summary td:nth-child(2),
+.agenda-summary td:nth-child(3),
+.attendance-table td:nth-child(4) {
+  text-align: left;
+}
+.sign-grid td,
+.attendance-table .sign-cell {
+  height: 13mm;
+}
+.attendance-note {
+  margin-top: 5mm !important;
+  font-size: 10pt !important;
+  color: #333;
+}
+.minutes-doc .agenda-print-block {
+  margin-top: 5mm;
+}
+@media print {
+  .formal-doc .doc-title h1 { font-size: 21pt; }
+  .formal-doc .doc-title { margin-bottom: 10mm; }
+  .sign-grid td,
+  .attendance-table .sign-cell { height: 13mm; }
+  .doc-date { margin-top: 14mm; }
+  .doc-authority { margin-top: 9mm; }
+}

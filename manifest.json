@@ -1,0 +1,23 @@
+{
+  "name": "교육지원청용 회의위원회관리프로그램",
+  "short_name": "위원회관리",
+  "description": "교육지원청 위원회, 회의, 인사처리, 지출, 보고자료 관리를 위한 오프라인 우선 PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#244b8a",
+  "lang": "ko-KR",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

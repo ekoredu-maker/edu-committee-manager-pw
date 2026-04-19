@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#244b8a" />
+<title>교육지원청용 회의(위원회)관리프로그램 v13.3 PWA 오류점검판</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="assets/icons/icon-192.png" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/print.css" />
+</head>
+<body>
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <h2 id="loginTitle">보안 설정</h2>
+    <p id="loginDesc">작성관리 담당자와 암호를 설정하세요.</p>
+    <div class="row"><label for="loginManager">작성관리 담당자</label><input id="loginManager" autocomplete="username" /></div>
+    <div class="row"><label for="loginPassword">암호</label><input id="loginPassword" type="password" autocomplete="current-password" /></div>
+    <div class="row hidden" id="loginConfirmRow"><label for="loginPassword2">암호 확인</label><input id="loginPassword2" type="password" autocomplete="new-password" /></div>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn primary" id="loginSubmitBtn">확인</button>
+      <button class="btn" id="loginCancelBtn">취소</button>
+      <span class="help" id="loginHelp"></span>
+    </div>
+  </div>
+</div>
+<header>
+  <h1>교육지원청용 회의(위원회)관리프로그램 v13.3 PWA 오류점검판</h1>
+  <p>위원회·위원·인사처리·회의·지출·보고자료를 한 흐름으로 관리하고, 회의록·진행 시나리오·제출용 엑셀을 안정적으로 생성합니다.</p>
+</header>
+<div class="topbar">
+  <div class="actions">
+    <span class="status-chip"><strong>작성관리 담당자</strong> <span id="currentManager">미설정</span></span>
+    <span class="status-chip"><strong>저장 상태</strong> <span id="saveStatus">대기 중</span></span>
+    <span class="status-chip"><strong>보안</strong> <span id="securityStatus">잠금</span></span>
+  </div>
+  <div class="actions no-print">
+    <button class="btn secondary" id="lockBtn">🔒 잠금</button>
+    <button class="btn" id="backupBtn">💾 백업</button>
+    <input type="file" id="restoreInput" accept=".json" class="hidden" />
+    <button class="btn" id="restoreBtn">📂 복원</button>
+    <button class="btn danger" id="resetBtn">초기화</button>
+  </div>
+</div>
+<div class="app">
+  <div class="tabs no-print" id="tabButtons"></div>
+
+  <section class="tab active" id="dashboardTab">
+    <div class="metrics" id="metricPanel"></div>
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>자동 점검</h3>
+        <div id="auditPanel"></div>
+      </div>
+      <div class="card">
+        <h3>임기만료 예정</h3>
+        <div class="table-wrap"><table><thead><tr><th>위원회</th><th>성명</th><th>직위</th><th>종료일</th><th>D-Day</th></tr></thead><tbody id="expiringTable"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="committeeTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>위원회 등록/수정</h3>
+        <input id="committeeId" class="hidden" />
+        <div class="row"><label for="committeeName">위원회명</label><input id="committeeName" /></div>
+        <div class="row"><label for="committeeDept">소관 부서</label><input id="committeeDept" /></div>
+        <div class="row"><label for="committeeManager">담당자</label><input id="committeeManager" /></div>
+        <div class="row"><label for="committeeStanding">상설 여부</label><select id="committeeStanding"><option>상설</option><option>비상설</option></select></div>
+        <div class="row"><label for="committeeType">위원회 유형</label><select id="committeeType"><option>법정</option><option>비법정</option><option>기타</option></select></div>
+        <div class="row"><label for="committeeBasis">설치근거</label><textarea id="committeeBasis"></textarea></div>
+        <div class="row"><label for="committeeNote">비고</label><textarea id="committeeNote"></textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" id="saveCommitteeBtn">저장</button>
+          <button class="btn" id="clearCommitteeBtn">새 입력</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>위원회 목록</h3>
+        <div class="toolbar">
+          <input id="committeeSearch" placeholder="위원회명/부서/담당자/설치근거 검색" />
+          <span class="spacer"></span>
+          <button class="btn secondary" id="committeeImportBtn">엑셀 명단 업로드</button>
+          <input type="file" id="committeeImportInput" accept=".xlsx,.xls" class="hidden" />
+        </div>
+        <div class="toolbar">
+          <button class="btn small" id="committeeSelectAllBtn">전체 선택</button>
+          <button class="btn small" id="committeeClearSelectBtn">선택 해제</button>
+          <button class="btn small danger" id="committeeBulkDeleteBtn">선택 삭제</button>
+          <span class="help" id="committeeSelectionInfo">선택 0건 / 표시 0건</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="check-cell"><input type="checkbox" id="committeeSelectAll" /></th><th>위원회명</th><th>부서</th><th>담당자</th><th>상설</th><th>구성원</th><th class="no-print">관리</th></tr></thead>
+            <tbody id="committeeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="peopleTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>위원 기본정보</h3>
+        <input id="personId" class="hidden" />
+        <div class="row"><label for="personName">성명</label><input id="personName" /></div>
+        <div class="row"><label for="personGender">성별</label><select id="personGender"><option value="">선택</option><option>남</option><option>여</option></select></div>
+        <div class="row"><label for="personPhone">연락처</label><input id="personPhone" /></div>
+        <div class="row"><label for="personOrg">직업/소속</label><input id="personOrg" /></div>
+        <div class="toolbar">
+          <button class="btn primary" id="savePersonBtn">저장</button>
+          <button class="btn" id="clearPersonBtn">새 입력</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>위원 목록</h3>
+        <div class="toolbar"><input id="personSearch" placeholder="성명/소속/초성 검색" /></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>성명</th><th>직업/소속</th><th>연락처</th><th>활동 위원회 수</th><th class="no-print">관리</th></tr></thead>
+            <tbody id="peopleTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="actionTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>임명·위촉·해촉 처리</h3>
+        <input id="actionId" class="hidden" />
+        <div class="row"><label for="actionCommittee">위원회</label><select id="actionCommittee"></select></div>
+        <div class="row"><label for="actionPerson">대상자</label><select id="actionPerson"></select></div>
+        <div class="row"><label for="actionType">처리유형</label><select id="actionType"><option>임명</option><option>위촉</option><option>재위촉</option><option>해촉</option><option>임기종료</option></select></div>
+        <div class="row"><label for="actionRole">직위</label><input id="actionRole" placeholder="위원장/위원/간사 등" /></div>
+        <div class="row"><label for="actionMemberKind">구분</label><select id="actionMemberKind"><option>당연직</option><option>위촉직</option></select></div>
+        <div class="row"><label for="actionDate">처리일</label><input id="actionDate" type="date" /></div>
+        <div class="row"><label for="actionStartDate">임기 시작일</label><input id="actionStartDate" type="date" /></div>
+        <div class="row"><label for="actionEndDate">임기 종료일</label><input id="actionEndDate" type="date" /></div>
+        <div class="row"><label for="actionRenewal">재위촉 단계</label><select id="actionRenewal"><option value="">해당없음</option><option value="신규위촉">신규위촉</option><option value="1회차 재위촉">1회차 재위촉</option><option value="2회차 재위촉">2회차 재위촉</option></select></div>
+        <div class="row"><label for="actionNote">사유/비고</label><textarea id="actionNote"></textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" id="applyActionBtn">처리 적용</button>
+          <button class="btn" id="clearActionBtn">새 입력</button>
+          <button class="btn secondary" id="makeActionDocBtn">문안 생성</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>현재 명단 / 처리 이력</h3>
+        <div class="toolbar">
+          <select id="membershipCommitteeFilter"></select>
+          <input id="actionSearch" placeholder="성명/위원회/직위 검색" />
+        </div>
+        <h4>현재 활동 명단</h4>
+        <div class="table-wrap"><table><thead><tr><th>위원회</th><th>성명</th><th>직위</th><th>구분</th><th>임기</th><th>연임</th></tr></thead><tbody id="membershipTable"></tbody></table></div>
+        <h4>인사처리 이력</h4>
+        <div class="table-wrap"><table><thead><tr><th>처리일</th><th>위원회</th><th>성명</th><th>유형</th><th>직위</th><th class="no-print">관리</th></tr></thead><tbody id="actionTable"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="toolbar">
+        <h3 style="margin:0">인사 문안 미리보기</h3>
+        <span class="spacer"></span>
+        <button class="btn" id="printActionDocBtn">A4 인쇄 / PDF 저장</button>
+        <button class="btn" id="downloadActionRtfBtn">RTF 다운로드</button>
+        <button class="btn" id="downloadActionDocBtn">DOC 다운로드</button>
+      </div>
+      <div class="doc-preview" id="actionDocPreview"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="meetingTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>회의 등록</h3>
+        <input id="meetingId" class="hidden" />
+        <div class="row"><label for="meetingCommittee">위원회</label><select id="meetingCommittee"></select></div>
+        <div class="row"><label for="meetingTitle">회의명</label><input id="meetingTitle" /></div>
+        <div class="row"><label for="meetingRound">회차</label><input id="meetingRound" placeholder="예: 제1회" /></div>
+        <div class="row"><label for="meetingDateTime">일시</label><input id="meetingDateTime" type="datetime-local" /></div>
+        <div class="row"><label for="meetingPlace">장소</label><input id="meetingPlace" /></div>
+        <div class="row"><label for="meetingType">유형</label><select id="meetingType"><option>회의</option><option>서면</option></select></div>
+        <div class="row"><label for="meetingStatus">상태</label><select id="meetingStatus"><option value="scheduled">예정</option><option value="completed">완료</option></select></div>
+        <div class="row"><label for="meetingNote">기타사항</label><textarea id="meetingNote"></textarea></div>
+        <h4>참석 대상</h4>
+        <div class="toolbar">
+          <button class="btn small" id="attAllBtn">전체 참석</button>
+          <button class="btn small" id="attChairOnlyBtn">위원장·간사만</button>
+          <button class="btn small" id="attClearBtn">전체 해제</button>
+          <span class="help" id="attendanceSummary"></span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th class="check-cell">참석</th><th>성명</th><th>직위</th><th>구분</th><th>임기</th></tr></thead><tbody id="meetingMembersTable"></tbody></table></div>
+        <h4>안건</h4>
+        <div id="agendaArea"></div>
+        <div class="toolbar">
+          <button class="btn secondary" id="addAgendaBtn">안건 추가</button>
+          <span class="spacer"></span>
+          <button class="btn primary" id="saveMeetingBtn">회의 저장</button>
+          <button class="btn" id="clearMeetingBtn">새 입력</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0">회의 문서 미리보기</h3>
+          <span class="spacer"></span>
+          <button class="btn small" id="makeMinutesBtn">회의록</button>
+          <button class="btn small" id="makeScriptBtn">진행 시나리오</button>
+          <button class="btn small" id="makeNoticeBtn">소집 안내문</button>
+          <button class="btn small" id="makeAttendanceBtn">참석부</button>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="printMeetingDocBtn">A4 인쇄 / PDF 저장</button>
+          <button class="btn" id="downloadMeetingRtfBtn">RTF 다운로드</button>
+          <button class="btn" id="downloadMeetingDocBtn">DOC 다운로드</button>
+        </div>
+        <div class="doc-preview" id="meetingDocPreview"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>회의 목록</h3>
+      <div class="toolbar">
+        <select id="meetingCommitteeFilter"></select>
+        <input id="meetingSearch" placeholder="회의명/위원회/안건 검색" />
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>일시</th><th>위원회</th><th>회의명</th><th>유형</th><th>상태</th><th>안건 수</th><th class="no-print">관리</th></tr></thead><tbody id="meetingTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="tab" id="expenseTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>지출 등록</h3>
+        <input id="expenseId" class="hidden" />
+        <div class="row"><label for="expenseCommittee">위원회</label><select id="expenseCommittee"></select></div>
+        <div class="row"><label for="expenseMeeting">관련 회의</label><select id="expenseMeeting"></select></div>
+        <div class="row"><label for="expenseDate">지출일</label><input id="expenseDate" type="date" /></div>
+        <div class="row"><label for="expenseType">항목</label><select id="expenseType"><option>수당</option><option>업무추진비</option><option>여비</option><option>기타</option></select></div>
+        <div class="row"><label for="expenseAmount">금액</label><input id="expenseAmount" type="number" min="0" step="100" /></div>
+        <div class="row"><label for="expenseProof">증빙</label><select id="expenseProof"><option>있음</option><option>없음</option></select></div>
+        <div class="row"><label for="expenseNote">비고</label><textarea id="expenseNote"></textarea></div>
+        <div class="toolbar">
+          <button class="btn primary" id="saveExpenseBtn">저장</button>
+          <button class="btn" id="clearExpenseBtn">새 입력</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>지출 내역</h3>
+        <div class="toolbar">
+          <select id="expenseCommitteeFilter"></select>
+          <input id="expenseSearch" placeholder="위원회/비고 검색" />
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>지출일</th><th>위원회</th><th>항목</th><th>금액</th><th>증빙</th><th>비고</th><th class="no-print">관리</th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="reportsTab">
+    <div class="card">
+      <div class="toolbar">
+        <h3 style="margin:0">보고자료 자동집계</h3>
+        <span class="spacer"></span>
+        <select id="reportScope"></select>
+        <select id="reportViewSelect"></select>
+        <button class="btn secondary" id="exportCurrentReportBtn">현재 시트 엑셀</button>
+        <button class="btn primary" id="exportAllReportsBtn">5시트 통합 엑셀</button>
+      </div>
+      <div class="doc-preview" id="reportPreview"></div>
+    </div>
+  </section>
+
+
+  <section class="tab" id="maintenanceTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>오류 점검 및 자동 정비</h3>
+        <p class="help">위원회·위원·명단·회의·지출 간 연결 오류를 점검하고, 안전한 범위에서 자동 정비합니다. 삭제 전에는 백업을 먼저 권장합니다.</p>
+        <div class="toolbar">
+          <button class="btn primary" id="runValidationBtn">오류 점검</button>
+          <button class="btn secondary" id="runSelfTestBtn">시스템 자가점검</button>
+          <button class="btn warn" id="autoRepairBtn">자동 정비</button>
+          <button class="btn" id="refreshMaintenanceBtn">상태 새로고침</button>
+        </div>
+        <div id="validationResult" class="doc-preview" style="margin-top:12px; max-height:360px;"></div>
+      </div>
+      <div class="card">
+        <h3>엑셀 업로드 사전진단</h3>
+        <p class="help">업로드 전에 위원회명단 시트, 헤더 위치, 읽히는 행 수를 먼저 확인합니다. 파싱 오류가 있을 때 가장 먼저 사용하세요.</p>
+        <div class="toolbar">
+          <button class="btn secondary" id="diagnoseImportBtn">엑셀 사전진단</button>
+          <input type="file" id="diagnoseImportInput" accept=".xlsx,.xls" class="hidden" />
+        </div>
+        <div id="importDiagnosisResult" class="doc-preview" style="margin-top:12px; max-height:360px;"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>저장소·모듈 상태</h3>
+      <div id="maintenanceStatus" class="metric-panel"></div>
+      <p class="help">엑셀 명단 업로드와 보고자료 출력은 로컬 XLSX 모듈로 작동합니다. 구형 .xls는 엑셀에서 .xlsx로 변환 후 업로드하세요.</p>
+    </div>
+  </section>
+
+  <section class="tab" id="settingsTab">
+    <div class="grid two">
+      <div class="card">
+        <h3>보안 설정</h3>
+        <div class="row"><label for="settingsManager">작성관리 담당자</label><input id="settingsManager" /></div>
+        <div class="row"><label for="settingsPassword">새 암호</label><input id="settingsPassword" type="password" /></div>
+        <div class="row"><label for="settingsPassword2">새 암호 확인</label><input id="settingsPassword2" type="password" /></div>
+        <div class="toolbar">
+          <button class="btn primary" id="saveSettingsBtn">설정 저장</button>
+          <button class="btn" id="openLoginSetupBtn">잠금/로그인 테스트</button>
+        </div>
+        <p class="help">암호는 해시값으로 저장됩니다. 브라우저 로컬형 접근 통제이므로 장비 관리자 권한까지 막는 서버형 보안은 아닙니다.</p>
+      </div>
+      <div class="card">
+        <h3>삭제 보관함</h3>
+        <div class="table-wrap"><table><thead><tr><th>삭제일시</th><th>위원회 수</th><th>위원회</th><th class="no-print">관리</th></tr></thead><tbody id="trashTable"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="footer">ⓒ 2026@박주가리교감</div>
+
+<script src="vendor/xlsx-local.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

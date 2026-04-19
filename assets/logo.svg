@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" role="img" aria-label="교육지원청용 회의위원회관리프로그램">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#203a68"/>
+      <stop offset="1" stop-color="#3f6fc5"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" rx="28" fill="url(#g)"/>
+  <circle cx="80" cy="80" r="44" fill="#fff" opacity=".96"/>
+  <path d="M58 78h44M58 62h44M58 94h32" stroke="#244b8a" stroke-width="8" stroke-linecap="round"/>
+  <text x="145" y="72" fill="#fff" font-family="Malgun Gothic, sans-serif" font-size="28" font-weight="700">회의·위원회 관리</text>
+  <text x="145" y="108" fill="#dbe8ff" font-family="Malgun Gothic, sans-serif" font-size="18">Education Office Committee PWA</text>
+</svg>
